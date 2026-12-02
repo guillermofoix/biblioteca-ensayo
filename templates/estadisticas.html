@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block titulo %}Estadísticas{% endblock %}
+
+{% block contenido %}
+<h2>Estadísticas</h2>
+<table>
+    <tr><th>Total de libros</th><td>{{ datos.total or 0 }}</td></tr>
+    <tr><th>Prestados</th><td>{{ datos.prestados or 0 }}</td></tr>
+    <tr><th>Disponibles</th><td>{{ datos.disponibles or 0 }}</td></tr>
+    <tr><th>Autores distintos</th><td>{{ datos.autores or 0 }}</td></tr>
+    <tr><th>Libro más antiguo</th>
+        <td>{% if antiguo %}{{ antiguo.titulo }} ({{ antiguo.anio }}){% else %}—{% endif %}</td></tr>
+</table>
+{% endblock %}

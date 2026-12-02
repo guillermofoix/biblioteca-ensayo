@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="barra">
+    <form method="get" action="{{ url_for('lista') }}" class="buscador">
+        <input type="search" name="q" value="{{ q }}" placeholder="Buscar por título, autor o género">
+        <button type="submit">Buscar</button>
+    </form>
+    <a class="boton" href="{{ url_for('nuevo') }}">+ Nuevo libro</a>
+</div>
+
+{# Contador: se calcula con la lista que ya recibe la plantilla #}
+{% set total = libros | length %}
+{% set prestados = libros | selectattr("prestado") | list | length %}
+<p class="resumen">
+{% if q %}
+    {{ total }} {{ "libro encontrado" if total == 1 else "libros encontrados" }} para «{{ q }}»
+{% else %}
+    {{ total }} {{ "libro" if total == 1 else "libros" }} ·
+    {{ prestados }} {{ "prestado" if prestados == 1 else "prestados" }}
+{% endif %}
+</p>
+
+{% if libros %}
+<table>
+    <thead>
+        <tr><th>Título</th><th>Autor</th><th>Año</th><th>Género</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for libro in libros %}
+        <tr>
+            <td>{{ libro.titulo }}</td>
+            <td>{{ libro.autor }}</td>
+            <td>{{ libro.anio or "—" }}</td>
+            <td>{{ libro.genero or "—" }}</td>
+            <td>{{ "Prestado" if libro.prestado else "Disponible" }}</td>
+            <td class="acciones">
+                <a class="boton" href="{{ url_for('editar', id=libro.id) }}">Editar</a>
+                <form method="post" action="{{ url_for('prestar', id=libro.id) }}">
+                    <button type="submit">{{ "Devolver" if libro.prestado else "Prestar" }}</button>
+                </form>
+                {# El borrado es un POST; onsubmit pide confirmación antes de enviarlo #}
+                <form method="post" action="{{ url_for('borrar', id=libro.id) }}"
+                      onsubmit="return confirm('¿Seguro que quieres borrar este libro?');">
+                    <button type="submit" class="peligro">Borrar</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p>No hay libros{% if q %} que coincidan con «{{ q }}»{% endif %}.</p>
+{% endif %}
+{% endblock %}
