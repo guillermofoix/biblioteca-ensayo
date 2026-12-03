@@ -32,7 +32,7 @@ def conectar():
             "Falta la variable de entorno DATABASE_URL. "
             "Ejemplo: postgresql://usuario:contraseña@localhost:5432/biblioteca"
         )
-    conn = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+    conn = psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=5)
     # La tabla se crea la primera vez que nos conectamos (y no en el bloque main),
     # así funciona con `python app.py` y con cualquier servidor que importe el módulo.
     if not tabla_creada:
@@ -171,6 +171,18 @@ def prestar(id):
     else:
         flash("Libro devuelto.")
     return redirect(url_for("lista"))
+
+@app.route("/health")
+def health():
+    """Para Docker y para el despliegue: ¿la app está viva y llega a la base de datos?"""
+    try:
+        with conectar() as conn:
+            conn.execute("SELECT 1")
+    except (psycopg.Error, RuntimeError) as error:
+        # El detalle solo va al log: en la respuesta podría filtrar datos de la conexión
+        app.logger.error("Healthcheck fallido: %s", error)
+        return {"status": "error", "db": "unreachable"}, 503
+    return {"status": "ok", "db": "ok"}, 200
 
 
 @app.context_processor
