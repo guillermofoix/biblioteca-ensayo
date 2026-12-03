@@ -49,6 +49,7 @@ def conectar():
         # Migraciones: cambios en la tabla posteriores a su creación.
         # Son idempotentes: si la columna ya existe, PostgreSQL no hace nada.
         conn.execute("ALTER TABLE libros ADD COLUMN IF NOT EXISTS genero TEXT")
+        conn.execute("ALTER TABLE libros ALTER COLUMN genero SET NOT NULL")
         conn.commit()
         tabla_creada = True
     return conn
@@ -109,6 +110,8 @@ def nuevo():
         autor = request.form.get("autor", "").strip()
         genero = request.form.get("genero", "").strip() or None  # vacío -> NULL
         errores, anio = validar(titulo, autor, request.form.get("anio", "").strip())
+        if not genero:
+            errores.append("El género es obligatorio.")
         if not errores:
             with conectar() as conn:
                 conn.execute(
@@ -135,6 +138,8 @@ def editar(id):
             genero = request.form.get("genero", "").strip() or None  # vacío -> NULL
             errores, anio = validar(titulo, autor, request.form.get("anio", "").strip())
             prestado = request.form.get("prestado") == "on"
+            if not genero:
+                errores.append("El género es obligatorio.")
             if not errores:
                 conn.execute(
                     "UPDATE libros SET titulo = %s, autor = %s, anio = %s, genero = %s, prestado = %s WHERE id = %s",
@@ -171,6 +176,7 @@ def prestar(id):
     else:
         flash("Libro devuelto.")
     return redirect(url_for("lista"))
+
 
 @app.route("/health")
 def health():
