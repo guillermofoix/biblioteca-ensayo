@@ -3,7 +3,7 @@ name: Copia de seguridad
 on:
   workflow_dispatch:                 # a mano, desde Actions
   schedule:
-    - cron: "30 18 * * 1-5"           # de lunes a viernes a las 9:30 UTC (10:30 en España en invierno)
+    - cron: "5 19 * * 1-5"           # de lunes a viernes a las 9:30 UTC (10:30 en España en invierno)
 
 permissions:
   contents: read
